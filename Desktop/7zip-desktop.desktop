@@ -1,0 +1,33 @@
+[Desktop Entry]
+Type=Application
+Name=7-Zip Desktop
+Name[zh_CN]=7-Zip 桌面版
+GenericName=Archive Manager
+GenericName[zh_CN]=压缩文件管理器
+Comment=Compress, extract and test archives locally
+Comment[zh_CN]=在本机压缩、解压和测试文件
+Exec=7zip-desktop -- %F
+Icon=7zip-desktop
+Terminal=false
+StartupNotify=true
+StartupWMClass=7zip-desktop
+Categories=Utility;Archiving;Compression;Qt;
+Keywords=7z;zip;rar;archive;extract;
+Keywords[zh_CN]=压缩;解压;打包;7z;zip;rar;
+MimeType=application/x-7z-compressed;application/zip;application/vnd.rar;application/x-rar;application/x-tar;application/gzip;application/x-xz;application/x-bzip2;application/zstd;application/x-compressed-tar;application/x-xz-compressed-tar;application/x-bzip-compressed-tar;application/x-iso9660-image;
+Actions=Compress;Extract;Test;
+
+[Desktop Action Compress]
+Name=Create Archive
+Name[zh_CN]=新建压缩包
+Exec=7zip-desktop --compress
+
+[Desktop Action Extract]
+Name=Extract
+Name[zh_CN]=解压文件
+Exec=7zip-desktop --extract
+
+[Desktop Action Test]
+Name=Test Archives
+Name[zh_CN]=测试压缩包
+Exec=7zip-desktop --test

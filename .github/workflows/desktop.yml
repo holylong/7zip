@@ -1,0 +1,65 @@
+name: Desktop packages
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'Desktop/**'
+      - '.github/workflows/desktop.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          arch: win64_mingw
+          archives: 'qtbase qtsvg qttranslations'
+          tools: 'tools_mingw1310,qt.tools.win64_mingw1310'
+      - name: Configure Windows x64 (MinGW)
+        shell: pwsh
+        run: |
+          $env:PATH = "$env:IQTA_TOOLS\mingw1310_64\bin;$env:PATH"
+          "$env:IQTA_TOOLS\mingw1310_64\bin" >> $env:GITHUB_PATH
+          cmake -S Desktop -B build/win -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++
+      - name: Build and test
+        run: |
+          cmake --build build/win --parallel 4
+          ctest --test-dir build/win --output-on-failure
+      - name: Create installer and portable ZIP
+        shell: pwsh
+        run: |
+          choco install nsis -y --no-progress
+          $env:PATH = "${env:ProgramFiles(x86)}\NSIS;$env:PATH"
+          python Desktop/windows/package.py
+      - uses: actions/upload-artifact@v6
+        with:
+          name: 7zip-desktop-windows-x64
+          path: dist/
+          if-no-files-found: error
+          compression-level: 0
+
+  ubuntu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install build and test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake pkg-config dpkg-dev desktop-file-utils \
+            qt6-base-dev libqt6svg6 qt6-qpa-plugins qt6-translations-l10n fonts-noto-cjk \
+            libglib2.0-dev libnautilus-extension-dev
+      - name: Build, test and package
+        run: sh Desktop/package.sh
+      - uses: actions/upload-artifact@v6
+        with:
+          name: 7zip-desktop-ubuntu-amd64
+          path: dist/
+          if-no-files-found: error

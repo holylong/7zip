@@ -1,0 +1,8 @@
+<RCC>
+  <qresource prefix="/">
+    <file>assets/7zip-desktop.svg</file>
+    <file>assets/drop.svg</file>
+    <file>assets/down.svg</file>
+    <file>assets/style.qss</file>
+  </qresource>
+</RCC>

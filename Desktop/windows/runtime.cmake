@@ -1,0 +1,36 @@
+# Keep build/bin runnable and install only the files needed by the application.
+get_filename_component(qt_root "${Qt6_DIR}/../../.." ABSOLUTE)
+function(deploy file subdir)
+    get_filename_component(name "${file}" NAME)
+    configure_file("${file}" "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${subdir}/${name}" COPYONLY)
+    install(FILES "${file}" DESTINATION "${subdir}")
+endfunction()
+
+foreach(module Core Gui Widgets Svg)
+    deploy("${qt_root}/bin/Qt6${module}.dll" .)
+endforeach()
+deploy("${qt_root}/plugins/platforms/qwindows.dll" platforms)
+deploy("${qt_root}/plugins/imageformats/qsvg.dll" imageformats)
+deploy("${qt_root}/plugins/iconengines/qsvgicon.dll" iconengines)
+deploy("${qt_root}/translations/qtbase_zh_CN.qm" translations)
+deploy("${CMAKE_CURRENT_LIST_DIR}/qt.conf" .)
+if(BUILD_TESTING)
+    configure_file("${qt_root}/bin/Qt6Test.dll" "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/Qt6Test.dll" COPYONLY)
+    configure_file("${qt_root}/plugins/platforms/qoffscreen.dll"
+                   "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/platforms/qoffscreen.dll" COPYONLY)
+endif()
+
+get_filename_component(compiler_dir "${CMAKE_CXX_COMPILER}" DIRECTORY)
+foreach(dll libgcc_s_seh-1.dll libstdc++-6.dll libwinpthread-1.dll)
+    if(EXISTS "${compiler_dir}/${dll}")
+        set(runtime "${compiler_dir}/${dll}")
+    else()
+        execute_process(COMMAND "${CMAKE_CXX_COMPILER}" -print-file-name=${dll}
+                        OUTPUT_VARIABLE runtime OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
+    endif()
+    deploy("${runtime}" .)
+endforeach()
+
+install(TARGETS 7zip-desktop RUNTIME DESTINATION .)
+install(PROGRAMS "${ENGINE_DIR}/${ENGINE_NAME}" DESTINATION .)
+install(FILES ${LICENSES} DESTINATION licenses)
