@@ -3,15 +3,16 @@
 
 ## 7-Zip 中文桌面版 · Windows / Linux
 
-[Desktop](Desktop/) 是这个分支的独立桌面前端，使用本仓库编译的 `7zz`，不替换系统的 `7z`，不修改默认打开方式。它不是 7-Zip 官方 Windows 文件管理器。原有 Windows、macOS 和命令行构建见 [DOC/readme.txt](DOC/readme.txt)。
+[Desktop](Desktop/) 是这个分支的独立桌面前端，使用本仓库编译的 `7zz`，不替换系统的 `7z`，不替换已有的默认打开方式。它不是 7-Zip 官方 Windows 文件管理器。原有 Windows、macOS 和命令行构建见 [DOC/readme.txt](DOC/readme.txt)。
 
 **[下载最新桌面版](https://github.com/holylong/7zip/releases/latest)** · 用发布页的 `SHA256SUMS.txt` 核对下载文件。Windows 可用 PowerShell 的 `Get-FileHash 文件名 -Algorithm SHA256`。
 
 ### Windows 10 / 11 x64
 
-- **安装版**：运行 `7zip-desktop-26.06-windows-x64-setup.exe`。仅安装到当前用户的 `%LOCALAPPDATA%\Programs\7zip-desktop`，创建开始菜单快捷方式，右键菜单可选。升级前请先退出程序；在「设置 → 应用」中卸载。
-- **右键菜单**：选中一个文件或目录 → **7-Zip 桌面版** → 添加到压缩包或快速压缩。常见压缩包另有解压、测试选项。Windows 11 请先点「显示更多选项」。批量操作请将多个项目一起拖入窗口。
-- **便携版**：将 `7zip-desktop-26.06-windows-x64-portable.zip` 完整解压到新文件夹，运行 `7zip-desktop.exe`。不要单独移动 EXE；无需另装 Qt，不注册右键菜单。
+- **安装版**：退出正在运行的桌面版，运行 `7zip-desktop-26.06-r2-windows-x64-setup.exe`，可以直接覆盖旧版。仅安装到当前用户的 `%LOCALAPPDATA%\Programs\7zip-desktop`，创建开始菜单快捷方式。可分别勾选「资源管理器右键菜单」和「压缩包图标和打开方式」。在「设置 → 应用」中卸载。
+- **右键菜单**：在资源管理器中选中一个本地压缩包。Windows 11 请点「显示更多选项」或按 **Shift+F10**（本版注册的是经典菜单，不在新版首层）。可直接点 **7-Zip：解压到同名文件夹**，或在 **7-Zip 桌面版** 子菜单中选择解压、测试、压缩。普通文件和目录提供压缩操作。菜单不要求 7-Zip 是默认程序。批量操作请将多个项目一起拖入窗口。
+- **文件图标**：安装版为 7z、ZIP、RAR 等格式注册图标和「打开方式」，只自动关联没有默认程序的格式。已有默认程序时，点击安装完成页的「打开 Windows 默认应用设置」，按扩展名（如 `.zip`）选择「7-Zip 桌面版」，也可右键 →「打开方式」→「选择其他应用」→「始终」。双击将打开解压页，不会立即解压。如果资源管理器仍显示旧图标或菜单，请重新打开窗口，必要时注销后重新登录。
+- **便携版**：将 `7zip-desktop-26.06-windows-x64-portable.zip` 完整解压到新文件夹，运行 `7zip-desktop.exe`。不要单独移动 EXE；无需另装 Qt，不注册图标、文件关联或右键菜单。
 - 二进制文件未做代码签名。请从本仓库发布页下载并核对校验值。`Qt-6.8.3-sources.zip` 是依赖源码，运行时无需下载。
 
 ### Ubuntu 24.04 amd64 / Nautilus 4

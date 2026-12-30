@@ -38,6 +38,9 @@ jobs:
           choco install nsis -y --no-progress
           $env:PATH = "${env:ProgramFiles(x86)}\NSIS;$env:PATH"
           python Desktop/windows/package.py
+      - name: Check installed archive icons and Explorer verbs
+        shell: pwsh
+        run: ./Desktop/windows/test-installer.ps1
       - uses: actions/upload-artifact@v6
         with:
           name: 7zip-desktop-windows-x64

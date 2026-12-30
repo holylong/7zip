@@ -16,6 +16,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 DIST = ROOT / 'dist'
 QT_VERSION = '6.8.3'
+SETUP_REVISION = 2
 QT_URL = f'https://download.qt.io/archive/qt/6.8/{QT_VERSION}/submodules/'
 # Published by the Qt archive alongside each source tarball.
 QT_SOURCES = {
@@ -62,18 +63,34 @@ def qt_notices(cache, qt, licenses):
     return sources
 
 
+def stage_associations(stage, include):
+    """Use the GUI's format list for both registration and unregistration."""
+    formats = (HERE.parent / 'formats.h').read_text(encoding='utf-8')
+    suffixes = re.findall(r'"([a-z0-9]+)"', formats)
+    if not suffixes or len(suffixes) != len(set(suffixes)):
+        raise ValueError('Expected unique archive suffixes in formats.h')
+    aliases = {'tgz': 'gz', 'txz': 'xz', 'tbz2': 'bz2', 'jar': 'zip', 'apk': 'zip', '001': 'split'}
+    icons = stage / 'archive-icons'
+    icons.mkdir()
+    with include.open('w', encoding='ascii') as script:
+        script.write('!macro ForEachArchive ACTION\n')
+        for ext in suffixes:
+            icon = aliases.get(ext, ext)
+            shutil.copy2(ROOT / 'CPP/7zip/Archive/Icons' / f'{icon}.ico', icons / f'{ext}.ico')
+            script.write(f'  !insertmacro ${{ACTION}} {ext} {ext.upper()}\n')
+        script.write('!macroend\n')
+
+
 def package(build):
     cache = (build / 'CMakeCache.txt').read_text(encoding='utf-8')
     qt = Path(re.search(r'^Qt6_DIR:PATH=(.+)$', cache, re.M)[1]).parents[2]
     strip = re.search(r'^CMAKE_STRIP:FILEPATH=(.+)$', cache, re.M)[1]
     header = (ROOT / 'C/7zVersion.h').read_text(encoding='utf-8')
     version = re.search(r'#define MY_VERSION_NUMBERS "([0-9.]+)"', header)[1]
-    suffixes = re.findall(r'"([a-z0-9]+)"', (HERE.parent / 'formats.h').read_text(encoding='utf-8'))
-    archives = ' OR '.join(f'System.FileExtension:=.{ext}' for ext in suffixes)
     name = f'7zip-desktop-{version}-windows-x64'
     DIST.mkdir(exist_ok=True)
     portable = DIST / f'{name}-portable.zip'
-    installer = DIST / f'{name}-setup.exe'
+    installer = DIST / f'7zip-desktop-{version}-r{SETUP_REVISION}-windows-x64-setup.exe'
     with tempfile.TemporaryDirectory(dir=build) as tmp:
         stage = Path(tmp) / name
         subprocess.run(['cmake', '--install', build, '--prefix', stage, '--strip'], check=True)
@@ -83,14 +100,16 @@ def package(build):
         licenses = stage / 'licenses'
         shutil.copy2(HERE / 'runtime-notices.txt', licenses)
         sources = qt_notices(build / 'notices', qt, licenses)
-        paths = sorted(stage.rglob('*'))
         with zipfile.ZipFile(portable, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as bundle:
-            for path in paths:
+            for path in sorted(stage.rglob('*')):
                 if path.is_file():
                     bundle.write(path, path.relative_to(tmp))
+        # Shell integration files are not needed in the portable ZIP.
+        formats = Path(tmp) / 'formats.nsh'
+        stage_associations(stage, formats)
         remove = Path(tmp) / 'remove.nsh'
         with remove.open('w', encoding='utf-8') as script:
-            for path in reversed(paths):
+            for path in sorted(stage.rglob('*'), reverse=True):
                 if path.name == '7zip-desktop.exe':
                     continue  # checked separately for a running instance
                 command = 'RMDir' if path.is_dir() else 'Delete'
@@ -100,7 +119,8 @@ def package(build):
         subprocess.run(['makensis', flag + 'V2', flag + 'INPUTCHARSET', 'UTF8',
                         flag + f'DVERSION={version}', flag + f'DSTAGE={stage}',
                         flag + f'DOUTPUT={installer}', flag + f'DREMOVE_LIST={remove}',
-                        flag + f'DARCHIVES={archives}', 'installer.nsi'], cwd=HERE, check=True)
+                        flag + f'DFORMATS={formats}', flag + f'DREVISION={SETUP_REVISION}',
+                        'installer.nsi'], cwd=HERE, check=True)
     with (DIST / f'{name}-SHA256SUMS.txt').open('w', encoding='ascii', newline='\n') as sums:
         for artifact in (installer, portable, sources):
             print(artifact.name, artifact.stat().st_size, 'bytes')
