@@ -7,6 +7,8 @@
 
 **[下载最新桌面版](https://github.com/holylong/7zip/releases/latest)** · 用发布页的 `SHA256SUMS.txt` 核对下载文件。Windows 可用 PowerShell 的 `Get-FileHash 文件名 -Algorithm SHA256`。
 
+![7-Zip 中文桌面版 26.06 的 Windows 压缩界面，左侧为文件拖放区，右侧可设置压缩格式、级别、保存位置和密码](DOC/desktop-windows.png)
+
 ### Windows 10 / 11 x64
 
 - **安装版**：退出正在运行的桌面版，运行 `7zip-desktop-26.06-r2-windows-x64-setup.exe`，可以直接覆盖旧版。仅安装到当前用户的 `%LOCALAPPDATA%\Programs\7zip-desktop`，创建开始菜单快捷方式。可分别勾选「资源管理器右键菜单」和「压缩包图标和打开方式」。在「设置 → 应用」中卸载。
